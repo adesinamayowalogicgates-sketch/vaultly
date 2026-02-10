@@ -7,7 +7,7 @@ import {
   View,
 } from 'react-native';
 import { router } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { Boxes } from 'lucide-react-native';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import Input from '@/components/ui/Input';
@@ -29,7 +29,7 @@ export default function SignupScreen() {
     >
       <View style={styles.header}>
         <View style={styles.brandBadge}>
-          <Feather name="sparkles" size={18} color={colors.accent} />
+          <Boxes size={18} color={colors.accent} />
         </View>
         <Text style={styles.title}>Create your Vaultly</Text>
         <Text style={styles.subtitle}>Start tracking your inventory in minutes.</Text>
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
-    fontFamily: typography.fonts.headingBold,
+    fontFamily: typography.fonts.heading,
     fontSize: typography.sizes.xl,
     color: colors.textPrimary,
   },

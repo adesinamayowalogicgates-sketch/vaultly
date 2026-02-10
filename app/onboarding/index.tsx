@@ -1,47 +1,52 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  Dimensions,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Boxes } from 'lucide-react-native';
 import { router } from 'expo-router';
 import Button from '@/components/ui/Button';
-import Card from '@/components/ui/Card';
-import { colors, radius, spacing, typography } from '@/constants/Theme';
-
-const { width } = Dimensions.get('window');
+import OnboardingSlide from '@/components/OnboardingSlide';
+import { colors, spacing, typography } from '@/constants/Theme';
 
 const slides = [
   {
     title: 'Welcome to Vaultly',
-    description: 'Track your inventory in minutes with a clean, reliable workspace.',
-    icon: 'package',
+    subtitle: 'Track your inventory in minutes with a clean, reliable workspace.',
     accent: '#E7F2EF',
-    glow: '#CDE6E0',
+    image: { uri: 'https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?w=1200&q=80&auto=format&fit=crop' },
   },
   {
     title: 'Stay ahead of low stock',
-    description: 'Instant visibility into what is running low across shelves and storage.',
-    icon: 'alert-circle',
+    subtitle: 'Instant visibility into what is running low across shelves and storage.',
     accent: '#FDF3E4',
-    glow: '#F5D8B0',
+    image: { uri: 'https://images.unsplash.com/photo-1515169067865-5387ec356754?w=1200&q=80&auto=format&fit=crop' },
   },
   {
     title: 'Every movement logged',
-    description: 'Stock in, stock out, and edits are captured automatically.',
-    icon: 'activity',
+    subtitle: 'Stock in, stock out, and edits are captured automatically.',
     accent: '#ECF1FA',
-    glow: '#C9D8F5',
+    image: { uri: 'https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?w=1200&q=80&auto=format&fit=crop' },
   },
 ];
 
 export default function OnboardingScreen() {
   const scrollRef = useRef<ScrollView | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+
+  const heroHeight = Math.round((height - insets.top - insets.bottom) * 0.55);
 
   const handleScroll = (event: any) => {
     const nextIndex = Math.round(event.nativeEvent.contentOffset.x / width);
@@ -58,8 +63,14 @@ export default function OnboardingScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.topBar}>
-        <Text style={styles.brand}>Vaultly</Text>
+      <View style={[styles.topBar, { paddingTop: insets.top + spacing.sm }]}
+      >
+        <View style={styles.brandRow}>
+          <View style={styles.brandBadge}>
+            <Boxes size={18} color={colors.accent} />
+          </View>
+          <Text style={styles.brand}>Vaultly</Text>
+        </View>
         <Pressable onPress={() => router.replace('/login')}>
           <Text style={styles.skip}>Skip</Text>
         </Pressable>
@@ -75,40 +86,24 @@ export default function OnboardingScreen() {
         style={styles.carousel}
       >
         {slides.map((slide, index) => (
-          <View key={slide.title} style={[styles.slide, { width }]}>
-            <View style={styles.heroWrap}>
-              <View style={[styles.heroGlow, { backgroundColor: slide.glow }]} />
-              <View style={[styles.heroCard, { backgroundColor: slide.accent }]}
-              >
-                <View style={styles.heroIconWrap}>
-                  <Feather name={slide.icon as any} size={28} color={colors.textPrimary} />
-                </View>
-                <View style={styles.heroRow}>
-                  <View style={styles.heroBar} />
-                  <View style={styles.heroBarSmall} />
-                </View>
-                <View style={styles.heroRow}>
-                  <View style={styles.heroBarSmall} />
-                  <View style={styles.heroBar} />
-                </View>
-              </View>
-            </View>
-
-            <Card style={styles.bottomCard} elevated>
-              <Text style={styles.slideTitle}>{slide.title}</Text>
-              <Text style={styles.slideDescription}>{slide.description}</Text>
-            </Card>
+          <View key={slide.title} style={[styles.slide, { width }]}
+          >
+            <OnboardingSlide
+              imageSource={slide.image}
+              title={slide.title}
+              subtitle={slide.subtitle}
+              accentTint={slide.accent}
+              heroHeight={heroHeight}
+              isActive={activeIndex === index}
+            />
           </View>
         ))}
       </ScrollView>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
         <View style={styles.dots}>
           {slides.map((_, index) => (
-            <View
-              key={`dot-${index}`}
-              style={[styles.dot, index === activeIndex ? styles.dotActive : null]}
-            />
+            <PaginationDot key={`dot-${index}`} active={index === activeIndex} />
           ))}
         </View>
         {activeIndex === slides.length - 1 ? (
@@ -129,17 +124,48 @@ export default function OnboardingScreen() {
   );
 }
 
+type PaginationDotProps = {
+  active: boolean;
+};
+
+function PaginationDot({ active }: PaginationDotProps) {
+  const progress = useSharedValue(active ? 1 : 0);
+
+  useEffect(() => {
+    progress.value = withTiming(active ? 1 : 0, { duration: 250 });
+  }, [active, progress]);
+
+  const dotStyle = useAnimatedStyle(() => ({
+    width: 8 + progress.value * 16,
+    backgroundColor: active ? colors.accent : '#D2CCC6',
+  }));
+
+  return <Animated.View style={[styles.dot, dotStyle]} />;
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
   },
   topBar: {
-    paddingTop: spacing.xl,
     paddingHorizontal: spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  brandBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: colors.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   brand: {
     fontFamily: typography.fonts.headingBold,
@@ -156,73 +182,10 @@ const styles = StyleSheet.create({
   },
   slide: {
     paddingHorizontal: spacing.lg,
-    justifyContent: 'space-between',
     paddingBottom: spacing.lg,
   },
-  heroWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-  },
-  heroGlow: {
-    position: 'absolute',
-    width: 260,
-    height: 260,
-    borderRadius: 130,
-    opacity: 0.6,
-  },
-  heroCard: {
-    width: 220,
-    height: 220,
-    borderRadius: 36,
-    padding: spacing.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heroIconWrap: {
-    width: 56,
-    height: 56,
-    borderRadius: 18,
-    backgroundColor: colors.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.md,
-  },
-  heroRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  heroBar: {
-    width: 70,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: colors.card,
-  },
-  heroBarSmall: {
-    width: 40,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: colors.card,
-  },
-  bottomCard: {
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-  },
-  slideTitle: {
-    fontFamily: typography.fonts.heading,
-    fontSize: typography.sizes.lg,
-    color: colors.textPrimary,
-  },
-  slideDescription: {
-    marginTop: spacing.sm,
-    fontFamily: typography.fonts.body,
-    fontSize: typography.sizes.sm,
-    color: colors.textSecondary,
-    lineHeight: typography.lineHeights.sm,
-  },
   footer: {
-    padding: spacing.lg,
+    paddingHorizontal: spacing.lg,
     gap: spacing.md,
   },
   dots: {
@@ -231,14 +194,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   dot: {
-    width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#D2CCC6',
-  },
-  dotActive: {
-    width: 22,
-    backgroundColor: colors.accent,
   },
   ctaStack: {
     gap: spacing.sm,

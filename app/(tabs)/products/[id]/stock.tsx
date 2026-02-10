@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { colors, radius, spacing } from '@/constants/Theme';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Button from '@/components/ui/Button';
+import Input from '@/components/ui/Input';
+import Card from '@/components/ui/Card';
+import { colors, spacing, typography } from '@/constants/Theme';
 import { addActivity, buildId, getProducts, setProducts } from '@/lib/storage';
 import type { Product } from '@/lib/types';
 
@@ -9,7 +13,6 @@ export default function StockAdjustScreen() {
   const { id, type } = useLocalSearchParams<{ id: string; type?: string }>();
   const [product, setProduct] = useState<Product | null>(null);
   const [quantity, setQuantity] = useState('');
-
   const isStockIn = type !== 'out';
 
   const loadProduct = useCallback(async () => {
@@ -53,112 +56,82 @@ export default function StockAdjustScreen() {
 
   if (!product) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.title}>Product not found</Text>
-        <Text style={styles.subtitle}>Return to the list to try again.</Text>
-      </View>
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <View style={styles.container}>
+          <Text style={styles.title}>Product not found</Text>
+          <Text style={styles.subtitle}>Return to the list to try again.</Text>
+        </View>
+      </SafeAreaView>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{isStockIn ? 'Stock in' : 'Stock out'}</Text>
-      <Text style={styles.subtitle}>{product.name}</Text>
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <View style={styles.container}>
+        <Text style={styles.title}>{isStockIn ? 'Stock in' : 'Stock out'}</Text>
+        <Text style={styles.subtitle}>{product.name}</Text>
 
-      <View style={styles.card}>
-        <Text style={styles.cardLabel}>Current stock</Text>
-        <Text style={styles.cardValue}>
-          {product.stock} {product.unit}
-        </Text>
-        <Text style={styles.cardHint}>Location: {product.location || 'Unassigned'}</Text>
-      </View>
+        <Card style={styles.card}>
+          <Text style={styles.cardLabel}>Current stock</Text>
+          <Text style={styles.cardValue}>
+            {product.stock} {product.unit}
+          </Text>
+          <Text style={styles.cardHint}>Location: {product.location || 'Unassigned'}</Text>
+        </Card>
 
-      <View style={styles.field}>
-        <Text style={styles.label}>Quantity</Text>
-        <TextInput
+        <Input
+          label="Quantity"
           value={quantity}
           onChangeText={setQuantity}
           placeholder="0"
-          placeholderTextColor="#A8A3A0"
           keyboardType="numeric"
-          style={styles.input}
         />
-      </View>
 
-      <Pressable style={styles.primaryButton} onPress={handleSave}>
-        <Text style={styles.primaryButtonText}>Update stock</Text>
-      </Pressable>
-    </View>
+        <Button title="Update stock" onPress={handleSave} size="lg" />
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safe: {
     flex: 1,
     backgroundColor: colors.background,
-    padding: spacing.lg,
+  },
+  container: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+    flex: 1,
+    gap: spacing.lg,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '700',
+    fontFamily: typography.fonts.heading,
+    fontSize: typography.sizes.xl,
     color: colors.textPrimary,
   },
   subtitle: {
     marginTop: spacing.xs,
-    marginBottom: spacing.lg,
     color: colors.textSecondary,
+    fontFamily: typography.fonts.body,
   },
   card: {
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginBottom: spacing.lg,
+    marginTop: spacing.sm,
   },
   cardLabel: {
-    fontSize: 12,
+    fontSize: typography.sizes.xs,
     color: colors.textSecondary,
+    fontFamily: typography.fonts.body,
   },
   cardValue: {
     marginTop: spacing.sm,
-    fontSize: 22,
-    fontWeight: '700',
+    fontSize: typography.sizes.lg,
+    fontFamily: typography.fonts.heading,
     color: colors.textPrimary,
   },
   cardHint: {
     marginTop: spacing.xs,
-    fontSize: 12,
+    fontSize: typography.sizes.xs,
     color: colors.textSecondary,
-  },
-  field: {
-    marginBottom: spacing.lg,
-  },
-  label: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.textPrimary,
-    marginBottom: spacing.xs,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 12,
-    fontSize: 14,
-    color: colors.textPrimary,
-    backgroundColor: '#FAF9F7',
-  },
-  primaryButton: {
-    backgroundColor: colors.accent,
-    borderRadius: radius.lg,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  primaryButtonText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 15,
+    fontFamily: typography.fonts.body,
   },
 });

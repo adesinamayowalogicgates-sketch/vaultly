@@ -1,5 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '@/constants/Theme';
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Button from '@/components/ui/Button';
+import Card from '@/components/ui/Card';
+import { colors, spacing, typography } from '@/constants/Theme';
 import { resetToSeed } from '@/lib/storage';
 
 export default function SettingsScreen() {
@@ -8,87 +11,74 @@ export default function SettingsScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Settings</Text>
-      <Text style={styles.subtitle}>Vaultly preferences and setup.</Text>
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <View style={styles.container}>
+        <Text style={styles.title}>Settings</Text>
+        <Text style={styles.subtitle}>Vaultly preferences and setup.</Text>
 
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Workspace</Text>
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Local-first demo data</Text>
-          <Text style={styles.cardText}>
-            Reset the demo products and activity list to the default sample set.
-          </Text>
-          <Pressable style={styles.secondaryButton} onPress={handleReset}>
-            <Text style={styles.secondaryButtonText}>Reset demo data</Text>
-          </Pressable>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Workspace</Text>
+          <Card style={styles.card}>
+            <Text style={styles.cardTitle}>Local-first demo data</Text>
+            <Text style={styles.cardText}>
+              Reset the demo products and activity list to the default sample set.
+            </Text>
+            <Button title="Reset demo data" variant="secondary" size="sm" onPress={handleReset} />
+          </Card>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>About</Text>
+          <Card style={styles.card}>
+            <Text style={styles.cardTitle}>Vaultly</Text>
+            <Text style={styles.cardText}>Mobile-first inventory tracking for small teams.</Text>
+          </Card>
         </View>
       </View>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>About</Text>
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Vaultly</Text>
-          <Text style={styles.cardText}>Mobile-first inventory tracking for small teams.</Text>
-        </View>
-      </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safe: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  container: {
+    flex: 1,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
+    paddingTop: spacing.sm,
   },
   title: {
-    fontSize: 26,
-    fontWeight: '700',
+    fontFamily: typography.fonts.headingBold,
+    fontSize: typography.sizes.display,
     color: colors.textPrimary,
   },
   subtitle: {
     marginTop: spacing.xs,
     color: colors.textSecondary,
+    fontFamily: typography.fonts.body,
   },
   section: {
     marginTop: spacing.lg,
   },
   sectionTitle: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: typography.sizes.sm,
+    fontFamily: typography.fonts.bodySemi,
     color: colors.textPrimary,
     marginBottom: spacing.sm,
   },
   card: {
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    gap: spacing.sm,
   },
   cardTitle: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: typography.sizes.sm,
+    fontFamily: typography.fonts.bodySemi,
     color: colors.textPrimary,
   },
   cardText: {
-    marginTop: spacing.xs,
-    fontSize: 12,
+    fontSize: typography.sizes.xs,
     color: colors.textSecondary,
-  },
-  secondaryButton: {
-    marginTop: spacing.md,
-    alignSelf: 'flex-start',
-    backgroundColor: colors.accentSoft,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 8,
-    borderRadius: radius.md,
-  },
-  secondaryButtonText: {
-    color: colors.accent,
-    fontWeight: '600',
-    fontSize: 12,
+    fontFamily: typography.fonts.body,
   },
 });

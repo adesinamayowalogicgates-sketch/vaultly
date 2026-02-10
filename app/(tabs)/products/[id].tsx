@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import ProductForm, { type ProductFormValues } from '@/components/ProductForm';
 import { colors, spacing, typography } from '@/constants/Theme';
 import { addActivity, buildId, getProducts, setProducts } from '@/lib/storage';
@@ -9,7 +10,6 @@ import type { Product } from '@/lib/types';
 export default function EditProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [product, setProduct] = useState<Product | null>(null);
-
   const loadProduct = useCallback(async () => {
     const products = await getProducts();
     const found = products.find((item) => item.id === id);
@@ -57,30 +57,38 @@ export default function EditProductScreen() {
 
   if (!product) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.title}>Product not found</Text>
-        <Text style={styles.subtitle}>Return to the list to try again.</Text>
-      </View>
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <View style={styles.container}>
+          <Text style={styles.title}>Product not found</Text>
+          <Text style={styles.subtitle}>Return to the list to try again.</Text>
+        </View>
+      </SafeAreaView>
     );
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Edit product</Text>
-      <Text style={styles.subtitle}>{product.name}</Text>
-      <ProductForm
-        submitLabel="Save changes"
-        initialValues={product}
-        onSubmit={handleSubmit}
-      />
-    </ScrollView>
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <Text style={styles.title}>Edit product</Text>
+        <Text style={styles.subtitle}>{product.name}</Text>
+        <ProductForm
+          submitLabel="Save changes"
+          initialValues={product}
+          onSubmit={handleSubmit}
+        />
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safe: {
+    flex: 1,
     backgroundColor: colors.background,
-    padding: spacing.lg,
+  },
+  container: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
     paddingBottom: spacing.xl,
     flexGrow: 1,
   },

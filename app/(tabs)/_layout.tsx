@@ -1,16 +1,17 @@
 import React from 'react';
-import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import { Tabs } from 'expo-router';
-import { colors } from '@/constants/Theme';
-
-function TabBarIcon(props: {
-  name: React.ComponentProps<typeof FontAwesome5>['name'];
-  color: string;
-}) {
-  return <FontAwesome5 size={20} style={{ marginBottom: -2 }} {...props} />;
-}
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  Activity,
+  Boxes,
+  LayoutDashboard,
+  Settings,
+} from 'lucide-react-native';
+import { colors, spacing, typography } from '@/constants/Theme';
 
 export default function TabLayout() {
+  const insets = useSafeAreaInsets();
+
   return (
     <Tabs
       screenOptions={{
@@ -21,13 +22,13 @@ export default function TabLayout() {
           backgroundColor: colors.card,
           borderTopColor: colors.border,
           borderTopWidth: 1,
-          height: 64,
-          paddingBottom: 8,
-          paddingTop: 8,
+          height: 60 + insets.bottom,
+          paddingBottom: Math.max(insets.bottom, spacing.sm),
+          paddingTop: spacing.sm,
         },
         tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '600',
+          fontSize: typography.sizes.xs,
+          fontFamily: typography.fonts.bodySemi,
         },
       }}
     >
@@ -35,28 +36,28 @@ export default function TabLayout() {
         name="dashboard/index"
         options={{
           title: 'Dashboard',
-          tabBarIcon: ({ color }) => <TabBarIcon name="chart-line" color={color} />,
+          tabBarIcon: ({ color }) => <LayoutDashboard size={20} color={color} />,
         }}
       />
       <Tabs.Screen
         name="products"
         options={{
           title: 'Products',
-          tabBarIcon: ({ color }) => <TabBarIcon name="boxes" color={color} />,
+          tabBarIcon: ({ color }) => <Boxes size={20} color={color} />,
         }}
       />
       <Tabs.Screen
         name="activity/index"
         options={{
           title: 'Activity',
-          tabBarIcon: ({ color }) => <TabBarIcon name="history" color={color} />,
+          tabBarIcon: ({ color }) => <Activity size={20} color={color} />,
         }}
       />
       <Tabs.Screen
         name="settings/index"
         options={{
           title: 'Settings',
-          tabBarIcon: ({ color }) => <TabBarIcon name="cog" color={color} />,
+          tabBarIcon: ({ color }) => <Settings size={20} color={color} />,
         }}
       />
     </Tabs>

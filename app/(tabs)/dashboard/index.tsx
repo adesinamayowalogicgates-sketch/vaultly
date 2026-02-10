@@ -1,7 +1,15 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { Feather } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  LayoutDashboard,
+  Pencil,
+  Plus,
+  TriangleAlert,
+} from 'lucide-react-native';
 import { router } from 'expo-router';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
@@ -13,7 +21,6 @@ import type { ActivityEntry, Product } from '@/lib/types';
 export default function DashboardScreen() {
   const [products, setProducts] = useState<Product[]>([]);
   const [activity, setActivity] = useState<ActivityEntry[]>([]);
-
   const loadData = useCallback(async () => {
     await seedIfEmpty();
     const [nextProducts, nextActivity] = await Promise.all([
@@ -35,82 +42,90 @@ export default function DashboardScreen() {
   );
   const totalStock = products.reduce((sum, item) => sum + item.stock, 0);
 
+  const chartBars = useMemo(() => buildChartBars(products), [products]);
+
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Dashboard</Text>
-        <Text style={styles.subtitle}>Today at a glance</Text>
-      </View>
-
-      <View style={styles.summaryRow}>
-        <Card style={styles.summaryCard}>
-          <View style={styles.summaryIcon}>
-            <Feather name="layers" size={18} color={colors.accent} />
-          </View>
-          <Text style={styles.summaryLabel}>Total items</Text>
-          <Text style={styles.summaryValue}>{products.length}</Text>
-        </Card>
-        <Card style={styles.summaryCard}>
-          <View style={styles.summaryIcon}>
-            <Feather name="archive" size={18} color={colors.accent} />
-          </View>
-          <Text style={styles.summaryLabel}>Units in stock</Text>
-          <Text style={styles.summaryValue}>{totalStock}</Text>
-        </Card>
-      </View>
-
-      <Card style={styles.chartCard}>
-        <View style={styles.chartHeader}>
-          <Text style={styles.chartTitle}>Stock spread</Text>
-          <Text style={styles.chartMeta}>Last 7 days</Text>
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <View style={styles.container}>
+        <View style={styles.header}>
+          <Text style={styles.title}>Dashboard</Text>
+          <Text style={styles.subtitle}>Today at a glance</Text>
         </View>
-        <View style={styles.chartBars}>
-          {buildChartBars(products).map((value, index) => (
-            <View key={`bar-${index}`} style={styles.chartBarItem}>
-              <View style={[styles.chartBar, { height: 12 + value * 48 }]} />
-            </View>
-          ))}
-        </View>
-      </Card>
 
-      <Card style={styles.alertCard}>
-        <View style={styles.alertContent}>
-          <View style={styles.alertIcon}>
-            <Feather name="alert-triangle" size={18} color="#8B5E1D" />
-          </View>
-          <View style={styles.alertTextBlock}>
-            <Text style={styles.alertTitle}>Low stock alert</Text>
-            <Text style={styles.alertText}>
-              {lowStock.length === 0
-                ? 'Everything looks healthy.'
-                : `${lowStock.length} items need attention.`}
-            </Text>
-          </View>
-        </View>
-        <Button title="Review" size="sm" onPress={() => router.push('/products')} />
-      </Card>
-
-      <SectionTitle title="Recent activity" />
-      <FlatList
-        data={activity.slice(0, 5)}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.list}
-        renderItem={({ item }) => (
-          <Card style={styles.activityItem}>
-            <View style={styles.activityBadge}>
-              <Feather name="clock" size={16} color={colors.accent} />
+        <View style={styles.summaryRow}>
+          <Card style={styles.summaryCard}>
+            <View style={styles.summaryIcon}>
+              <LayoutDashboard size={18} color={colors.accent} />
             </View>
-            <View style={styles.activityContent}>
-              <Text style={styles.activityTitle}>{item.productName}</Text>
-              <Text style={styles.activityMeta}>{formatActivity(item)}</Text>
-            </View>
-            <Text style={styles.activityQty}>
-              {item.type === 'stock_out' ? '-' : '+'}{item.quantity}
-            </Text>
+            <Text style={styles.summaryLabel}>Total items</Text>
+            <Text style={styles.summaryValue}>{products.length}</Text>
           </Card>
-        )}
-      />
-    </View>
+          <Card style={styles.summaryCard}>
+            <View style={styles.summaryIcon}>
+              <LayoutDashboard size={18} color={colors.accent} />
+            </View>
+            <Text style={styles.summaryLabel}>Units in stock</Text>
+            <Text style={styles.summaryValue}>{totalStock}</Text>
+          </Card>
+        </View>
+
+        <Card style={styles.chartCard}>
+          <View style={styles.chartHeader}>
+            <Text style={styles.chartTitle}>Stock spread</Text>
+            <Text style={styles.chartMeta}>Last 7 days</Text>
+          </View>
+          <View style={styles.chartBars}>
+            {chartBars.map((value, index) => (
+              <View key={`bar-${index}`} style={styles.chartBarItem}>
+                <View style={[styles.chartBar, { height: 12 + value * 48 }]} />
+              </View>
+            ))}
+          </View>
+        </Card>
+
+        <Card style={styles.alertCard}>
+          <View style={styles.alertContent}>
+            <View style={styles.alertIcon}>
+              <TriangleAlert size={18} color="#8B5E1D" />
+            </View>
+            <View style={styles.alertTextBlock}>
+              <Text style={styles.alertTitle}>Low stock alert</Text>
+              <Text style={styles.alertText}>
+                {lowStock.length === 0
+                  ? 'Everything looks healthy.'
+                  : `${lowStock.length} items need attention.`}
+              </Text>
+            </View>
+          </View>
+          <Button title="Review" size="sm" onPress={() => router.push('/products')} />
+        </Card>
+
+        <SectionTitle title="Recent activity" />
+        <FlatList
+          data={activity.slice(0, 5)}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.list}
+          renderItem={({ item }) => {
+            const { icon: Icon, tint, bg } = getActivityVisuals(item.type);
+            return (
+              <Card style={styles.activityItem}>
+                <View style={[styles.activityBadge, { backgroundColor: bg }]}
+                >
+                  <Icon size={16} color={tint} />
+                </View>
+                <View style={styles.activityContent}>
+                  <Text style={styles.activityTitle}>{item.productName}</Text>
+                  <Text style={styles.activityMeta}>{formatActivity(item)}</Text>
+                </View>
+                <Text style={styles.activityQty}>
+                  {item.type === 'stock_out' ? '-' : '+'}{item.quantity}
+                </Text>
+              </Card>
+            );
+          }}
+        />
+      </View>
+    </SafeAreaView>
   );
 }
 
@@ -124,24 +139,44 @@ function formatActivity(entry: ActivityEntry) {
       return 'Stock in';
     case 'stock_out':
       return 'Stock out';
+    case 'low_stock':
+      return 'Low stock alert';
     default:
       return 'Activity';
   }
 }
 
+function getActivityVisuals(type: ActivityEntry['type']) {
+  switch (type) {
+    case 'stock_in':
+      return { icon: ArrowDownToLine, tint: '#2E7D6B', bg: '#E7F2EF' };
+    case 'stock_out':
+      return { icon: ArrowUpFromLine, tint: '#B45309', bg: '#FDF3E4' };
+    case 'edit':
+      return { icon: Pencil, tint: '#1D4ED8', bg: '#E8EDFA' };
+    case 'low_stock':
+      return { icon: TriangleAlert, tint: '#9A3412', bg: '#FCEFE4' };
+    case 'create':
+    default:
+      return { icon: Plus, tint: '#2E7D6B', bg: '#E7F2EF' };
+  }
+}
+
 function buildChartBars(products: Product[]) {
-  const base = products.length === 0 ? [0.2, 0.4, 0.3, 0.5, 0.35, 0.6, 0.25] : [
-    0.3, 0.55, 0.4, 0.7, 0.5, 0.8, 0.45,
-  ];
-  return base;
+  return products.length === 0
+    ? [0.2, 0.4, 0.3, 0.5, 0.35, 0.6, 0.25]
+    : [0.3, 0.55, 0.4, 0.7, 0.5, 0.8, 0.45];
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safe: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  container: {
+    flex: 1,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
+    paddingTop: spacing.sm,
   },
   header: {
     marginBottom: spacing.lg,
@@ -269,7 +304,6 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 12,
-    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },

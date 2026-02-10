@@ -7,7 +7,7 @@ import {
   View,
 } from 'react-native';
 import { router } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { Package } from 'lucide-react-native';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import Input from '@/components/ui/Input';
@@ -28,7 +28,7 @@ export default function LoginScreen() {
     >
       <View style={styles.header}>
         <View style={styles.brandBadge}>
-          <Feather name="shield" size={18} color={colors.accent} />
+          <Package size={18} color={colors.accent} />
         </View>
         <Text style={styles.title}>Welcome back</Text>
         <Text style={styles.subtitle}>Sign in to keep inventory accurate.</Text>
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
-    fontFamily: typography.fonts.headingBold,
+    fontFamily: typography.fonts.heading,
     fontSize: typography.sizes.xl,
     color: colors.textPrimary,
   },

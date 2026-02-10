@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { router } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import ProductForm, { type ProductFormValues } from '@/components/ProductForm';
 import { colors, spacing, typography } from '@/constants/Theme';
 import { addActivity, buildId, getProducts, setProducts } from '@/lib/storage';
@@ -37,18 +38,24 @@ export default function NewProductScreen() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Add product</Text>
-      <Text style={styles.subtitle}>Create a new item to track.</Text>
-      <ProductForm submitLabel="Save product" onSubmit={handleSubmit} />
-    </ScrollView>
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <Text style={styles.title}>Add product</Text>
+        <Text style={styles.subtitle}>Create a new item to track.</Text>
+        <ProductForm submitLabel="Save product" onSubmit={handleSubmit} />
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safe: {
+    flex: 1,
     backgroundColor: colors.background,
-    padding: spacing.lg,
+  },
+  container: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
     paddingBottom: spacing.xl,
     flexGrow: 1,
   },

@@ -12,7 +12,7 @@ export type Product = {
   updatedAt: string;
 };
 
-export type ActivityType = 'create' | 'edit' | 'stock_in' | 'stock_out';
+export type ActivityType = 'create' | 'edit' | 'stock_in' | 'stock_out' | 'low_stock';
 
 export type ActivityEntry = {
   id: string;

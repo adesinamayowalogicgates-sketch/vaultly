@@ -1,5 +1,6 @@
+import { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
 import { colors, radius, spacing, typography } from '@/constants/Theme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
@@ -10,8 +11,9 @@ type ButtonProps = {
   onPress?: () => void;
   variant?: ButtonVariant;
   size?: ButtonSize;
-  icon?: keyof typeof Feather.glyphMap;
+  icon?: ReactNode;
   disabled?: boolean;
+  haptic?: boolean;
 };
 
 export default function Button({
@@ -21,10 +23,18 @@ export default function Button({
   size = 'md',
   icon,
   disabled,
+  haptic = variant === 'primary',
 }: ButtonProps) {
+  const handlePress = () => {
+    if (haptic) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => null);
+    }
+    onPress?.();
+  };
+
   return (
     <Pressable
-      onPress={onPress}
+      onPress={handlePress}
       disabled={disabled}
       style={({ pressed }) => [
         styles.base,
@@ -34,14 +44,7 @@ export default function Button({
         disabled ? styles.disabled : null,
       ]}
     >
-      {icon ? (
-        <Feather
-          name={icon}
-          size={size === 'lg' ? 18 : 16}
-          color={variant === 'primary' ? '#fff' : colors.textPrimary}
-          style={styles.icon}
-        />
-      ) : null}
+      {icon ? icon : null}
       <Text
         style={[
           styles.label,
@@ -117,8 +120,5 @@ const styles = StyleSheet.create({
   },
   disabled: {
     opacity: 0.6,
-  },
-  icon: {
-    marginRight: spacing.xxs,
   },
 });

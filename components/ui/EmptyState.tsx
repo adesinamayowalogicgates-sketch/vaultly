@@ -1,10 +1,11 @@
+import { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Package } from 'lucide-react-native';
 import Button from '@/components/ui/Button';
 import { colors, radius, spacing, typography } from '@/constants/Theme';
 
 type EmptyStateProps = {
-  icon?: keyof typeof Feather.glyphMap;
+  icon?: ReactNode;
   title: string;
   description: string;
   ctaLabel?: string;
@@ -12,7 +13,7 @@ type EmptyStateProps = {
 };
 
 export default function EmptyState({
-  icon = 'package',
+  icon,
   title,
   description,
   ctaLabel,
@@ -21,7 +22,7 @@ export default function EmptyState({
   return (
     <View style={styles.container}>
       <View style={styles.iconWrap}>
-        <Feather name={icon} size={22} color={colors.accent} />
+        {icon ?? <Package size={22} color={colors.accent} />}
       </View>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.description}>{description}</Text>
