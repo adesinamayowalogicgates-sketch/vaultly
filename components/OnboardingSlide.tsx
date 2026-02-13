@@ -1,12 +1,15 @@
+import { spacing, typography } from '@/constants/Theme';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect } from 'react';
 import { ImageBackground, ImageSourcePropType, StyleSheet, Text, View } from 'react-native';
 import Animated, {
+  Extrapolation,
+  SharedValue,
+  interpolate,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { LinearGradient } from 'expo-linear-gradient';
-import { colors, radius, spacing, typography } from '@/constants/Theme';
 
 export type OnboardingSlideProps = {
   imageSource: ImageSourcePropType;
@@ -15,6 +18,9 @@ export type OnboardingSlideProps = {
   accentTint: string;
   heroHeight: number;
   isActive: boolean;
+  index: number;
+  width: number;
+  scrollX: SharedValue<number>;
 };
 
 export default function OnboardingSlide({
@@ -24,94 +30,90 @@ export default function OnboardingSlide({
   accentTint,
   heroHeight,
   isActive,
+  index,
+  width,
+  scrollX,
 }: OnboardingSlideProps) {
   const progress = useSharedValue(isActive ? 1 : 0);
 
   useEffect(() => {
-    progress.value = withTiming(isActive ? 1 : 0, { duration: 450 });
+    progress.value = withTiming(isActive ? 1 : 0, { duration: 350 });
   }, [isActive, progress]);
 
-  const heroStyle = useAnimatedStyle(() => ({
+  const textStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
-    transform: [{ translateY: (1 - progress.value) * 14 }],
+    transform: [{ translateY: (1 - progress.value) * 10 }],
   }));
 
-  const cardStyle = useAnimatedStyle(() => ({
-    opacity: progress.value,
-    transform: [{ translateY: (1 - progress.value) * 18 }],
-  }));
+  const imageStyle = useAnimatedStyle(() => {
+    const inputRange = [(index - 1) * width, index * width, (index + 1) * width];
+    const translateX = interpolate(scrollX.value, inputRange, [-18, 0, 18], Extrapolation.CLAMP);
+    return { transform: [{ translateX }] };
+  });
+
+  const AnimatedImageBackground = Animated.createAnimatedComponent(ImageBackground);
 
   return (
-    <View style={styles.container}>
-      <Animated.View style={[styles.heroWrap, heroStyle, { height: heroHeight }]}>
-        <View style={[styles.heroFrame, { backgroundColor: accentTint }]}
-        >
-          <ImageBackground
-            source={imageSource}
-            resizeMode="cover"
-            style={styles.heroImage}
-            imageStyle={styles.heroImageClip}
-          >
-            <LinearGradient
-              colors={['rgba(0,0,0,0.0)', 'rgba(0,0,0,0.25)']}
-              style={StyleSheet.absoluteFill}
-            />
-          </ImageBackground>
-        </View>
-      </Animated.View>
-
-      <Animated.View style={[styles.textCard, cardStyle]}>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.subtitle}>{subtitle}</Text>
-      </Animated.View>
+    <View style={[styles.container, { height: heroHeight }]}> 
+      <AnimatedImageBackground
+        source={imageSource}
+        resizeMode="cover"
+        style={[styles.heroFrame, { backgroundColor: accentTint }, imageStyle]}
+      >
+        <LinearGradient
+          colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.30)', 'rgba(0,0,0,0.72)']}
+          style={styles.scrim}
+        />
+        <Animated.View style={[styles.textWrap, textStyle]}>
+          <Text style={styles.title}>{title}</Text>
+          <Text style={styles.subtitle}>{subtitle}</Text>
+        </Animated.View>
+      </AnimatedImageBackground>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    justifyContent: 'space-between',
-    flex: 1,
-  },
-  heroWrap: {
-    justifyContent: 'center',
+    width: '100%',
+    overflow: 'hidden',
+    borderRadius: 24,
   },
   heroFrame: {
-    borderRadius: 24,
-    padding: spacing.md,
-    shadowColor: '#0D0D0D',
-    shadowOpacity: 0.14,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 10 },
-  },
-  heroImage: {
+    flex: 1,
     width: '100%',
     height: '100%',
   },
-  heroImageClip: {
-    borderRadius: 24,
+  scrim: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: '55%',
   },
-  textCard: {
-    backgroundColor: colors.card,
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    shadowColor: '#0D0D0D',
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 6 },
+  textWrap: {
+    position: 'absolute',
+    left: spacing.lg,
+    right: spacing.lg,
+    bottom: spacing.xxxl,
+    gap: spacing.sm,
   },
   title: {
     fontFamily: typography.fonts.heading,
-    fontSize: typography.sizes.lg,
-    color: colors.textPrimary,
+    fontSize: 35,
+    color: '#FFFFFF',
+    fontWeight: '700',
+    textShadowColor: 'rgba(0,0,0,0.28)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 8,
   },
   subtitle: {
-    marginTop: spacing.sm,
     fontFamily: typography.fonts.body,
-    fontSize: typography.sizes.sm,
-    color: colors.textSecondary,
+    fontSize: 16,
+    color: 'rgba(255,255,255,0.88)',
     lineHeight: typography.lineHeights.sm,
+    textShadowColor: 'rgba(0,0,0,0.22)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 6,
   },
 });

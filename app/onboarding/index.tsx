@@ -1,61 +1,65 @@
-import { useEffect, useRef, useState } from 'react';
+import OnboardingSlide from '@/components/OnboardingSlide';
+import Button from '@/components/ui/Button';
+import { colors, spacing, typography } from '@/constants/Theme';
+import { onboardingSlides } from '@/constants/onboarding';
+import { router } from 'expo-router';
+import { Boxes } from 'lucide-react-native';
+import { useEffect, useState } from 'react';
 import {
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
   useWindowDimensions,
 } from 'react-native';
 import Animated, {
+  scrollTo,
+  useAnimatedRef,
+  useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Boxes } from 'lucide-react-native';
-import { router } from 'expo-router';
-import Button from '@/components/ui/Button';
-import OnboardingSlide from '@/components/OnboardingSlide';
-import { colors, spacing, typography } from '@/constants/Theme';
 
-const slides = [
-  {
-    title: 'Welcome to Vaultly',
-    subtitle: 'Track your inventory in minutes with a clean, reliable workspace.',
-    accent: '#E7F2EF',
-    image: { uri: 'https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?w=1200&q=80&auto=format&fit=crop' },
-  },
-  {
-    title: 'Stay ahead of low stock',
-    subtitle: 'Instant visibility into what is running low across shelves and storage.',
-    accent: '#FDF3E4',
-    image: { uri: 'https://images.unsplash.com/photo-1515169067865-5387ec356754?w=1200&q=80&auto=format&fit=crop' },
-  },
-  {
-    title: 'Every movement logged',
-    subtitle: 'Stock in, stock out, and edits are captured automatically.',
-    accent: '#ECF1FA',
-    image: { uri: 'https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?w=1200&q=80&auto=format&fit=crop' },
-  },
-];
+const slideAccents = ['#E7F2EF', '#FDF3E4', '#ECF1FA'];
 
 export default function OnboardingScreen() {
-  const scrollRef = useRef<ScrollView | null>(null);
+  const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const [activeIndex, setActiveIndex] = useState(0);
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const scrollX = useSharedValue(0);
+  const footerProgress = useSharedValue(1);
 
-  const heroHeight = Math.round((height - insets.top - insets.bottom) * 0.55);
+  const heroHeight = Math.round((height - insets.top - insets.bottom) * 0.8);
 
-  const handleScroll = (event: any) => {
+  const onMomentumScrollEnd = (event: any) => {
     const nextIndex = Math.round(event.nativeEvent.contentOffset.x / width);
     setActiveIndex(nextIndex);
   };
 
+  const scrollHandler = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      scrollX.value = event.contentOffset.x;
+    },
+  });
+
+  useEffect(() => {
+    footerProgress.value = 0.92;
+    footerProgress.value = withTiming(1, { duration: 220 });
+  }, [activeIndex, footerProgress]);
+
+  const footerStyle = useAnimatedStyle(() => ({
+    opacity: footerProgress.value,
+    transform: [{ translateY: (1 - footerProgress.value) * 6 }],
+  }));
+
   const handleNext = () => {
-    if (activeIndex < slides.length - 1) {
-      scrollRef.current?.scrollTo({ x: width * (activeIndex + 1), animated: true });
+    if (activeIndex < onboardingSlides.length - 1) {
+      const nextIndex = activeIndex + 1;
+      setActiveIndex(nextIndex);
+      scrollTo(scrollRef, width * nextIndex, 0, true);
     } else {
       router.replace('/login');
     }
@@ -63,8 +67,7 @@ export default function OnboardingScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.topBar, { paddingTop: insets.top + spacing.sm }]}
-      >
+      <View style={[styles.topBar, { paddingTop: insets.top + spacing.sm }]}>
         <View style={styles.brandRow}>
           <View style={styles.brandBadge}>
             <Boxes size={18} color={colors.accent} />
@@ -76,37 +79,40 @@ export default function OnboardingScreen() {
         </Pressable>
       </View>
 
-      <ScrollView
+      <Animated.ScrollView
         ref={scrollRef}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        onScroll={handleScroll}
         scrollEventThrottle={16}
         style={styles.carousel}
+        onScroll={scrollHandler}
+        onMomentumScrollEnd={onMomentumScrollEnd}
       >
-        {slides.map((slide, index) => (
-          <View key={slide.title} style={[styles.slide, { width }]}
-          >
+        {onboardingSlides.map((slide, index) => (
+          <View key={slide.title} style={{ width, height }}>
             <OnboardingSlide
               imageSource={slide.image}
               title={slide.title}
               subtitle={slide.subtitle}
-              accentTint={slide.accent}
+              accentTint={slideAccents[index % slideAccents.length]}
               heroHeight={heroHeight}
               isActive={activeIndex === index}
+              index={index}
+              width={width}
+              scrollX={scrollX}
             />
           </View>
         ))}
-      </ScrollView>
+      </Animated.ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
+      <Animated.View style={[styles.footer, { paddingBottom: insets.bottom + spacing.xl }, footerStyle]}>
         <View style={styles.dots}>
-          {slides.map((_, index) => (
+          {onboardingSlides.map((_, index) => (
             <PaginationDot key={`dot-${index}`} active={index === activeIndex} />
           ))}
         </View>
-        {activeIndex === slides.length - 1 ? (
+        {activeIndex === onboardingSlides.length - 1 ? (
           <View style={styles.ctaStack}>
             <Button title="Get started" onPress={() => router.replace('/signup')} size="lg" />
             <Button
@@ -119,7 +125,7 @@ export default function OnboardingScreen() {
         ) : (
           <Button title="Next" onPress={handleNext} size="lg" />
         )}
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -149,10 +155,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   topBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
     paddingHorizontal: spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    backgroundColor: 'transparent',
+    zIndex: 10,
   },
   brandRow: {
     flexDirection: 'row',
@@ -178,15 +190,12 @@ const styles = StyleSheet.create({
   },
   carousel: {
     flex: 1,
-    marginTop: spacing.lg,
-  },
-  slide: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.lg,
+    marginTop: 0,
   },
   footer: {
     paddingHorizontal: spacing.lg,
     gap: spacing.md,
+    backgroundColor: 'transparent',
   },
   dots: {
     flexDirection: 'row',
