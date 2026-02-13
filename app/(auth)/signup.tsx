@@ -1,52 +1,38 @@
 import { useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Boxes } from 'lucide-react-native';
 import Button from '@/components/ui/Button';
-import Card from '@/components/ui/Card';
 import Input from '@/components/ui/Input';
-import { colors, radius, spacing, typography } from '@/constants/Theme';
+import { colors, spacing, typography } from '@/constants/Theme';
+import { setAuthToken } from '@/lib/session';
 
 export default function SignupScreen() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const handleCreate = () => {
-    router.replace('/dashboard');
+  const handleCreate = async () => {
+    await setAuthToken(`token:${email || 'user'}`);
+    router.replace('/(app)');
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <View style={styles.header}>
-        <View style={styles.brandBadge}>
-          <Boxes size={18} color={colors.accent} />
-        </View>
-        <Text style={styles.title}>Create your Vaultly</Text>
-        <Text style={styles.subtitle}>Start tracking your inventory in minutes.</Text>
-      </View>
+    <View style={styles.container}>
+      <Text style={styles.title}>Create your account</Text>
+      <Text style={styles.subtitle}>Start tracking inventory in minutes.</Text>
 
-      <Card style={styles.card}>
+      <View style={styles.form}>
         <Input
-          label="Business name"
+          label="Name"
           value={name}
           onChangeText={setName}
-          placeholder="Harbor Goods"
+          placeholder="Your name"
         />
         <Input
           label="Email"
           value={email}
           onChangeText={setEmail}
-          placeholder="owner@vaultly.com"
+          placeholder="you@company.com"
           autoCapitalize="none"
           keyboardType="email-address"
         />
@@ -54,18 +40,18 @@ export default function SignupScreen() {
           label="Password"
           value={password}
           onChangeText={setPassword}
-          placeholder="Create a strong password"
+          placeholder="Create a password"
           secureTextEntry
         />
+      </View>
 
-        <Button title="Create account" onPress={handleCreate} size="lg" />
-        <Button
-          title="Already have an account? Sign in"
-          variant="ghost"
-          onPress={() => router.back()}
-        />
-      </Card>
-    </KeyboardAvoidingView>
+      <Button title="Create account" onPress={handleCreate} size="lg" />
+      <Button
+        title="Already have an account? Sign in"
+        variant="ghost"
+        onPress={() => router.replace('/(auth)/login')}
+      />
+    </View>
   );
 }
 
@@ -73,21 +59,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
-    justifyContent: 'center',
     padding: spacing.lg,
-    gap: spacing.lg,
-  },
-  header: {
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  brandBadge: {
-    width: 48,
-    height: 48,
-    borderRadius: radius.md,
-    backgroundColor: colors.accentSoft,
-    alignItems: 'center',
     justifyContent: 'center',
+    gap: spacing.lg,
   },
   title: {
     fontFamily: typography.fonts.heading,
@@ -96,11 +70,9 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontFamily: typography.fonts.body,
-    fontSize: typography.sizes.sm,
     color: colors.textSecondary,
-    textAlign: 'center',
   },
-  card: {
+  form: {
     gap: spacing.md,
   },
 });

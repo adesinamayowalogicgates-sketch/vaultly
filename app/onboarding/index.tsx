@@ -21,6 +21,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { setOnboardingCompleted } from '@/lib/session';
 
 const slideAccents = ['#E7F2EF', '#FDF3E4', '#ECF1FA'];
 
@@ -61,7 +62,7 @@ export default function OnboardingScreen() {
       setActiveIndex(nextIndex);
       scrollTo(scrollRef, width * nextIndex, 0, true);
     } else {
-      router.replace('/login');
+      router.replace('/(auth)/login');
     }
   };
 
@@ -74,7 +75,12 @@ export default function OnboardingScreen() {
           </View>
           <Text style={styles.brand}>Vaultly</Text>
         </View>
-        <Pressable onPress={() => router.replace('/login')}>
+        <Pressable
+          onPress={async () => {
+            await setOnboardingCompleted(true);
+            router.replace('/(auth)/login');
+          }}
+        >
           <Text style={styles.skip}>Skip</Text>
         </Pressable>
       </View>
@@ -114,10 +120,20 @@ export default function OnboardingScreen() {
         </View>
         {activeIndex === onboardingSlides.length - 1 ? (
           <View style={styles.ctaStack}>
-            <Button title="Get started" onPress={() => router.replace('/signup')} size="lg" />
+            <Button
+              title="Get started"
+              onPress={async () => {
+                await setOnboardingCompleted(true);
+                router.replace('/(auth)/register');
+              }}
+              size="lg"
+            />
             <Button
               title="I already have an account"
-              onPress={() => router.replace('/login')}
+              onPress={async () => {
+                await setOnboardingCompleted(true);
+                router.replace('/(auth)/login');
+              }}
               variant="ghost"
               size="md"
             />
